@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { StliteKernel } from "../kernel";
 import { useStliteKernelIfAvailable } from "@stlite/kernel/contexts";
 
@@ -296,12 +296,22 @@ export function useStliteResolvedFontFaces<T extends { url?: string | null }>(
 ): T[] {
   const kernel = useStliteKernelIfAvailable();
 
-  const [fontFaces, setFontFaces] = useState<T[]>(() =>
-    inputFontFaces.filter(
-      (fontFace) =>
-        fontFace.url == null || getStliteServedPath(fontFace.url) == null,
-    ),
+  // The faces that need no resolution, shown while the others load.
+  const unresolvedFontFaces = useMemo(
+    () =>
+      inputFontFaces.filter(
+        (fontFace) =>
+          fontFace.url == null || getStliteServedPath(fontFace.url) == null,
+      ),
+    [inputFontFaces],
   );
+
+  // Kept with the input it was resolved from, so a stale result whose object
+  // URLs have been revoked is never returned for a newer input.
+  const [resolved, setResolved] = useState<{
+    input: T[];
+    fontFaces: T[];
+  } | null>(null);
 
   useEffect(() => {
     if (kernel == null) {
@@ -313,9 +323,8 @@ export function useStliteResolvedFontFaces<T extends { url?: string | null }>(
     // Multiple entries may share one file, e.g. for different unicode ranges.
     const resolvingUrls = new Map<string, Promise<string | null>>();
     const resolveUrl = (path: string): Promise<string | null> => {
-      let promise = resolvingUrls.get(path);
-      if (promise == null) {
-        promise = resolveStliteObjectUrl(kernel, path, path).then(
+      if (resolvingUrls.get(path) == null) {
+        const promise = resolveStliteObjectUrl(kernel, path, path).then(
           (resolvedUrl) => {
             resolvedUrls.push(resolvedUrl);
             return resolvedUrl;
@@ -327,7 +336,7 @@ export function useStliteResolvedFontFaces<T extends { url?: string | null }>(
         );
         resolvingUrls.set(path, promise);
       }
-      return promise;
+      return resolvingUrls.get(path) as Promise<string | null>;
     };
 
     const promises = inputFontFaces.map((fontFace): Promise<T | null> => {
@@ -344,9 +353,12 @@ export function useStliteResolvedFontFaces<T extends { url?: string | null }>(
       if (released) {
         return;
       }
-      setFontFaces(
-        resolvedFontFaces.filter((fontFace): fontFace is T => fontFace != null),
-      );
+      setResolved({
+        input: inputFontFaces,
+        fontFaces: resolvedFontFaces.filter(
+          (fontFace): fontFace is T => fontFace != null,
+        ),
+      });
     });
 
     return () => {
@@ -361,5 +373,10 @@ export function useStliteResolvedFontFaces<T extends { url?: string | null }>(
   }, [kernel, inputFontFaces]);
 
   // Server-backed app (no kernel): the static file URLs are directly fetchable.
-  return kernel == null ? inputFontFaces : fontFaces;
+  if (kernel == null) {
+    return inputFontFaces;
+  }
+  return resolved?.input === inputFontFaces
+    ? resolved.fontFaces
+    : unresolvedFontFaces;
 }

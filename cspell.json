@@ -40,6 +40,7 @@
     "packages/sharing-editor/public/samples/011_component_gallery/pages/layout.tabs-conditional-outside.py",
     "packages/sharing-editor/public/samples/011_component_gallery/pages/tailwind_example.js",
     "packages/sharing-editor/public/samples/020_custom_components/pages/stmol.py",
+    "packages/sharing-editor/public/samples/023_theming/static/Inter-OFL.txt",
     "streamlit/**",
     "**/*.svg",
     "packages/cli/test-fixtures/sample-project.expected-html.html"

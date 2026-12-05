@@ -7,6 +7,7 @@ import {
   getStliteServedPath,
   useStliteMediaObjectUrl,
   useStliteMediaObjects,
+  useStliteResolvedFontFaces,
 } from "./media";
 
 describe("getStliteServedPath", () => {
@@ -187,5 +188,121 @@ describe("media hooks", () => {
     expect(result.current).toBe("./app/static/a.svg");
     await act(async () => finishRequest());
     await waitFor(() => expect(result.current).toBe("blob:test/2"));
+  });
+});
+
+describe("useStliteResolvedFontFaces", () => {
+  const fontFaces = [
+    { family: "Inter", url: "app/static/Inter.ttf", weightRange: "500" },
+    { family: "Inter", url: "app/static/Inter.ttf", weightRange: "700" },
+    { family: "Remote", url: "https://example.com/remote.woff2" },
+    { family: "Missing", url: "app/static/missing.ttf" },
+  ];
+
+  it("replaces static file URLs with object URLs of the data from the kernel", async () => {
+    const sendHttpRequest = vi.fn(async ({ path }: { path: string }) =>
+      path === "/app/static/Inter.ttf"
+        ? {
+            statusCode: 200,
+            headers: new Headers({ "Content-Type": "font/ttf" }),
+            body: new Uint8Array([0, 1, 2]),
+          }
+        : { statusCode: 404, headers: new Headers(), body: new Uint8Array() },
+    );
+    const kernel = { sendHttpRequest } as unknown as StliteKernel;
+    const createObjectURL = vi
+      .spyOn(URL, "createObjectURL")
+      .mockReturnValue("blob:resolved");
+    const revokeObjectURL = vi
+      .spyOn(URL, "revokeObjectURL")
+      .mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <StliteKernelProvider kernel={kernel}>{children}</StliteKernelProvider>
+    );
+    const { result, unmount } = renderHook(
+      () => useStliteResolvedFontFaces(fontFaces),
+      { wrapper },
+    );
+
+    // Unresolved static fonts are excluded at first.
+    expect(result.current).toEqual([fontFaces[2]]);
+
+    await waitFor(() => {
+      expect(result.current).toEqual([
+        { ...fontFaces[0], url: "blob:resolved" },
+        { ...fontFaces[1], url: "blob:resolved" },
+        fontFaces[2],
+      ]);
+    });
+    // A file shared by multiple entries is fetched once.
+    expect(sendHttpRequest).toHaveBeenCalledTimes(2);
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+
+    unmount();
+    await waitFor(() => {
+      expect(revokeObjectURL).toHaveBeenCalledWith("blob:resolved");
+    });
+    vi.restoreAllMocks();
+  });
+
+  // A result resolved for a previous input holds object URLs that the effect
+  // cleanup has revoked, so it must not be returned for a newer input.
+  it("doesn't return the faces resolved for a previous input", async () => {
+    let finishB: () => void = () => {};
+    const bLoaded = new Promise<void>((resolve) => {
+      finishB = resolve;
+    });
+    const sendHttpRequest = vi.fn(async ({ path }: { path: string }) => {
+      if (path === "/app/static/B.ttf") {
+        await bLoaded;
+      }
+      return {
+        statusCode: 200,
+        headers: new Headers({ "Content-Type": "font/ttf" }),
+        body: new Uint8Array([0]),
+      };
+    });
+    const kernel = { sendHttpRequest } as unknown as StliteKernel;
+    let objectUrlCount = 0;
+    vi.spyOn(URL, "createObjectURL").mockImplementation(
+      () => `blob:resolved/${++objectUrlCount}`,
+    );
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+
+    const inputA = [{ family: "A", url: "app/static/A.ttf" }];
+    const inputB = [
+      { family: "B", url: "app/static/B.ttf" },
+      { family: "Remote", url: "https://example.com/remote.woff2" },
+    ];
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <StliteKernelProvider kernel={kernel}>{children}</StliteKernelProvider>
+    );
+    const { result, rerender } = renderHook(
+      ({ input }) => useStliteResolvedFontFaces(input),
+      { wrapper, initialProps: { input: inputA } },
+    );
+    await waitFor(() => {
+      expect(result.current).toEqual([{ family: "A", url: "blob:resolved/1" }]);
+    });
+
+    // While B loads, A's revoked URL is gone and B's non-static face shows.
+    rerender({ input: inputB });
+    expect(result.current).toEqual([inputB[1]]);
+
+    finishB();
+    await waitFor(() => {
+      expect(result.current).toEqual([
+        { family: "B", url: "blob:resolved/2" },
+        inputB[1],
+      ]);
+    });
+    vi.restoreAllMocks();
+  });
+
+  it("returns the font faces as-is without a kernel", () => {
+    const { result } = renderHook(() => useStliteResolvedFontFaces(fontFaces));
+    expect(result.current).toBe(fontFaces);
   });
 });

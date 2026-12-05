@@ -1,0 +1,22 @@
+# Stlite reads this file like `streamlit run` does.
+# Changes take effect when the app is reloaded.
+
+[server]
+# Serve the files in `static/` at `app/static/...`.
+enableStaticServing = true
+
+[theme]
+primaryColor = "#7c3aed"
+# A font hosted with the app, declared below.
+font = "InterHosted, sans-serif"
+# A font loaded from a stylesheet URL, as "<family>:<url>".
+headingFont = "Lora:https://fonts.googleapis.com/css2?family=Lora:wght@400..700&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&display=swap"
+
+# Fonts hosted with the app. One table per file.
+# Inter is licensed under the SIL Open Font License; see static/Inter-OFL.txt.
+[[theme.fontFaces]]
+family = "InterHosted"
+url = "app/static/Inter-Variable.woff2"
+weight = "100 900"
+style = "normal"

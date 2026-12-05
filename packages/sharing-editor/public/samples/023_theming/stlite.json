@@ -1,0 +1,4 @@
+{
+  "title": "Theming & Static Files",
+  "entrypoint": "streamlit_app.py"
+}

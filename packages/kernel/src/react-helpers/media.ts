@@ -340,13 +340,19 @@ export function useStliteResolvedFontFaces<T extends { url?: string | null }>(
     };
 
     const promises = inputFontFaces.map((fontFace): Promise<T | null> => {
-      const path =
-        fontFace.url == null ? null : getStliteServedPath(fontFace.url);
-      if (path == null) {
+      const url = fontFace.url;
+      const path = url == null ? null : getStliteServedPath(url);
+      if (url == null || path == null) {
         return Promise.resolve(fontFace);
       }
+      // The fetch is shared per path, so each entry re-appends its own
+      // fragment, e.g. the face to use from a font collection
+      // (`collection.woff2#Bold`).
+      const fragment = splitFragment(url)[1];
       return resolveUrl(path).then((resolvedUrl) =>
-        resolvedUrl == null ? null : { ...fontFace, url: resolvedUrl },
+        resolvedUrl == null
+          ? null
+          : { ...fontFace, url: resolvedUrl + fragment },
       );
     });
     Promise.all(promises).then((resolvedFontFaces: (T | null)[]) => {

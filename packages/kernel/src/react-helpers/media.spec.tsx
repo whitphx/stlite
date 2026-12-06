@@ -301,6 +301,55 @@ describe("useStliteResolvedFontFaces", () => {
     vi.restoreAllMocks();
   });
 
+  it("keeps each face's fragment for faces sharing a font collection file", async () => {
+    const sendHttpRequest = vi.fn(async () => ({
+      statusCode: 200,
+      headers: new Headers({ "Content-Type": "font/collection" }),
+      body: new Uint8Array([0]),
+    }));
+    const kernel = { sendHttpRequest } as unknown as StliteKernel;
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:collection");
+    const revokeObjectURL = vi
+      .spyOn(URL, "revokeObjectURL")
+      .mockImplementation(() => {});
+
+    const collectionFaces = [
+      { family: "Regular", url: "app/static/collection.ttc#Regular" },
+      { family: "Bold", url: "app/static/collection.ttc#Bold" },
+      { family: "Whole", url: "app/static/collection.ttc" },
+    ];
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <StliteKernelProvider kernel={kernel}>{children}</StliteKernelProvider>
+    );
+    const { result, unmount } = renderHook(
+      () => useStliteResolvedFontFaces(collectionFaces),
+      { wrapper },
+    );
+
+    await waitFor(() => {
+      expect(result.current).toEqual([
+        { family: "Regular", url: "blob:collection#Regular" },
+        { family: "Bold", url: "blob:collection#Bold" },
+        { family: "Whole", url: "blob:collection" },
+      ]);
+    });
+    // The fragment is never sent: the file is fetched once, by its path.
+    expect(sendHttpRequest).toHaveBeenCalledTimes(1);
+    expect(sendHttpRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ path: "/app/static/collection.ttc" }),
+    );
+
+    // The object URL itself, without a fragment, is what gets revoked.
+    unmount();
+    await waitFor(() => {
+      expect(revokeObjectURL).toHaveBeenCalledWith("blob:collection");
+    });
+    expect(revokeObjectURL).not.toHaveBeenCalledWith(
+      expect.stringContaining("#"),
+    );
+    vi.restoreAllMocks();
+  });
+
   it("returns the font faces as-is without a kernel", () => {
     const { result } = renderHook(() => useStliteResolvedFontFaces(fontFaces));
     expect(result.current).toBe(fontFaces);

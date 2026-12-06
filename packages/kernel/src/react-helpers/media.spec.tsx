@@ -7,6 +7,7 @@ import {
   getStliteServedPath,
   useStliteMediaObjectUrl,
   useStliteMediaObjects,
+  useStliteMediaSrc,
   useStliteResolvedFontFaces,
 } from "./media";
 
@@ -188,6 +189,79 @@ describe("media hooks", () => {
     expect(result.current).toBe("./app/static/a.svg");
     await act(async () => finishRequest());
     await waitFor(() => expect(result.current).toBe("blob:test/2"));
+  });
+});
+
+describe("useStliteMediaSrc", () => {
+  beforeEach(() => {
+    let objectUrlCount = 0;
+    // jsdom has no object URLs.
+    vi.stubGlobal(
+      "URL",
+      Object.assign(class extends URL {}, {
+        createObjectURL: () => `blob:test/${++objectUrlCount}`,
+        revokeObjectURL: vi.fn(),
+      }),
+    );
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  // Given as an element's `src` meanwhile, the raw URL would be requested
+  // from the hosting web server, which doesn't serve it.
+  it("returns undefined, not the raw URL, while the kernel loads it", async () => {
+    let finishRequest = () => {};
+    const kernel = createKernel(
+      { "/app/static/logo.png": "png" },
+      () => new Promise<void>((resolve) => (finishRequest = resolve)),
+    );
+    const { result } = renderHook(
+      () => useStliteMediaSrc("./app/static/logo.png"),
+      { wrapper: wrapperFor(kernel) },
+    );
+
+    expect(result.current).toBeUndefined();
+
+    await act(async () => finishRequest());
+    expect(result.current).toBe("blob:test/1");
+  });
+
+  it("falls back to the raw URL when the kernel fails to load it", async () => {
+    const kernel = createKernel({});
+    const { result } = renderHook(
+      () => useStliteMediaSrc("./app/static/missing.png"),
+      { wrapper: wrapperFor(kernel) },
+    );
+
+    expect(result.current).toBeUndefined();
+    await waitFor(() =>
+      expect(result.current).toBe("./app/static/missing.png"),
+    );
+  });
+
+  it.each([
+    "https://example.com/logo.png",
+    "data:image/png;base64,AAAA",
+    undefined,
+  ])("returns %s as is, without loading it from the kernel", (rawUrl) => {
+    const kernel = createKernel({});
+    const { result } = renderHook(() => useStliteMediaSrc(rawUrl), {
+      wrapper: wrapperFor(kernel),
+    });
+
+    expect(result.current).toBe(rawUrl);
+    expect(kernel.sendHttpRequest).not.toHaveBeenCalled();
+  });
+
+  it("returns the raw URL without a kernel", () => {
+    const { result } = renderHook(() =>
+      useStliteMediaSrc("./app/static/logo.png"),
+    );
+    expect(result.current).toBe("./app/static/logo.png");
   });
 });
 

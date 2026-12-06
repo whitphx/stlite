@@ -136,26 +136,24 @@ export function useStliteResolvedLogo<
 }
 
 /**
- * Converts a raw media URL into an object URL
- * if it points to an in-memory file
- * by downloading the data from the stlite kernel.
+ * Resolves `rawUrl` to an object URL of the data loaded from the Stlite
+ * kernel if it points to a resource the Streamlit server serves.
+ * `url` is the object URL once resolved, or the raw URL if the browser can
+ * fetch it as is or loading it failed. `pending` is true while loading.
  */
-export function useStliteMediaObjectUrl(rawUrl: string): string;
-export function useStliteMediaObjectUrl(
-  rawUrl: string | undefined,
-): string | undefined;
-export function useStliteMediaObjectUrl(
-  rawUrl: string | undefined,
-): string | undefined {
+function useStliteServedUrl(rawUrl: string | undefined): {
+  url: string | undefined;
+  pending: boolean;
+} {
   const kernel = useStliteKernelIfAvailable();
 
   // Cleared when the effect cleanup revokes its object URL. Keyed by the
   // kernel and raw URL it was resolved from too, since a render with new
-  // ones comes before that cleanup.
+  // ones comes before that cleanup. A null `url` means loading failed.
   const [resolved, setResolved] = useState<{
     kernel: StliteKernel;
     rawUrl: string;
-    url: string;
+    url: string | null;
   } | null>(null);
   useEffect(() => {
     if (kernel == null || rawUrl == null) {
@@ -180,6 +178,9 @@ export function useStliteMediaObjectUrl(
       },
       (error) => {
         console.warn(`Failed to load ${rawUrl}`, error);
+        if (!released) {
+          setResolved({ kernel, rawUrl, url: null });
+        }
       },
     );
 
@@ -191,12 +192,43 @@ export function useStliteMediaObjectUrl(
   }, [kernel, rawUrl]);
 
   // Server-backed app (no kernel): the media URL is directly fetchable.
-  // Until resolved, the raw URL is returned.
-  return kernel != null &&
-    resolved?.kernel === kernel &&
-    resolved.rawUrl === rawUrl
-    ? resolved.url
-    : rawUrl;
+  if (kernel == null || rawUrl == null || getStliteServedPath(rawUrl) == null) {
+    return { url: rawUrl, pending: false };
+  }
+  if (resolved?.kernel !== kernel || resolved.rawUrl !== rawUrl) {
+    return { url: rawUrl, pending: true };
+  }
+  return { url: resolved.url ?? rawUrl, pending: false };
+}
+
+/**
+ * Converts a raw media URL into an object URL
+ * if it points to an in-memory file
+ * by downloading the data from the stlite kernel.
+ * Until resolved, the raw URL is returned.
+ */
+export function useStliteMediaObjectUrl(rawUrl: string): string;
+export function useStliteMediaObjectUrl(
+  rawUrl: string | undefined,
+): string | undefined;
+export function useStliteMediaObjectUrl(
+  rawUrl: string | undefined,
+): string | undefined {
+  return useStliteServedUrl(rawUrl).url;
+}
+
+/**
+ * Like `useStliteMediaObjectUrl()`, but returns `undefined` while a URL the
+ * kernel serves is loading, so that an element given it as `src` doesn't
+ * request the raw URL from the hosting web server in the meantime, which
+ * doesn't serve it. If loading fails, the raw URL is returned, as a
+ * Streamlit server missing the file would serve an error for it.
+ */
+export function useStliteMediaSrc(
+  rawUrl: string | undefined,
+): string | undefined {
+  const { url, pending } = useStliteServedUrl(rawUrl);
+  return pending ? undefined : url;
 }
 
 /**

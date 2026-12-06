@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>Stlite Demo - Polars</title>
+    <link rel="stylesheet" href="{{STLITE_CSS_URL}}" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import { mount } from "{{STLITE_JS_URL}}";
+      mount(
+        {
+          requirements: ["polars"],
+          entrypoint: "streamlit_app.py",
+          files: {
+            "streamlit_app.py": `
+import streamlit as st
+import polars as pl
+
+st.title("Polars Demo")
+st.write("This demo shows Polars DataFrames rendered by Streamlit elements.")
+
+df = pl.DataFrame(
+    {
+        "city": ["Tokyo", "Paris", "Lima", "Oslo"],
+        "population": [37, 11, 10, 1],
+        "info": [
+            {"country": "Japan"},
+            {"country": "France"},
+            {"country": "Peru"},
+            {"country": "Norway"},
+        ],
+    }
+)
+
+# Filtering and sorting a DataFrame with string columns is what used to make
+# the Polars build bundled with Pyodide panic during the Arrow conversion.
+filtered = df.filter(pl.col("population") > 5).sort("city")
+
+st.subheader("st.table")
+st.table(filtered)
+
+st.subheader("st.dataframe")
+st.dataframe(filtered)
+
+st.subheader("st.write")
+st.write(filtered.select(["city", "population"]))
+
+st.subheader("st.bar_chart")
+st.bar_chart(filtered, x="city", y="population")
+
+st.subheader("st.selectbox")
+city = st.selectbox("City", filtered.get_column("city"))
+st.write(f"Selected city: {city}")
+`,
+          },
+        },
+        document.getElementById("root"),
+      );
+    </script>
+  </body>
+</html>

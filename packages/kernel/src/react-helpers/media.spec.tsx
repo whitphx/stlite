@@ -7,6 +7,7 @@ import {
   getStliteServedPath,
   useStliteMediaObjectUrl,
   useStliteMediaObjects,
+  useStliteMediaSrc,
   useStliteResolvedFontFaces,
 } from "./media";
 
@@ -191,6 +192,79 @@ describe("media hooks", () => {
   });
 });
 
+describe("useStliteMediaSrc", () => {
+  beforeEach(() => {
+    let objectUrlCount = 0;
+    // jsdom has no object URLs.
+    vi.stubGlobal(
+      "URL",
+      Object.assign(class extends URL {}, {
+        createObjectURL: () => `blob:test/${++objectUrlCount}`,
+        revokeObjectURL: vi.fn(),
+      }),
+    );
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  // Given as an element's `src` meanwhile, the raw URL would be requested
+  // from the hosting web server, which doesn't serve it.
+  it("returns undefined, not the raw URL, while the kernel loads it", async () => {
+    let finishRequest = () => {};
+    const kernel = createKernel(
+      { "/app/static/logo.png": "png" },
+      () => new Promise<void>((resolve) => (finishRequest = resolve)),
+    );
+    const { result } = renderHook(
+      () => useStliteMediaSrc("./app/static/logo.png"),
+      { wrapper: wrapperFor(kernel) },
+    );
+
+    expect(result.current).toBeUndefined();
+
+    await act(async () => finishRequest());
+    expect(result.current).toBe("blob:test/1");
+  });
+
+  it("falls back to the raw URL when the kernel fails to load it", async () => {
+    const kernel = createKernel({});
+    const { result } = renderHook(
+      () => useStliteMediaSrc("./app/static/missing.png"),
+      { wrapper: wrapperFor(kernel) },
+    );
+
+    expect(result.current).toBeUndefined();
+    await waitFor(() =>
+      expect(result.current).toBe("./app/static/missing.png"),
+    );
+  });
+
+  it.each([
+    "https://example.com/logo.png",
+    "data:image/png;base64,AAAA",
+    undefined,
+  ])("returns %s as is, without loading it from the kernel", (rawUrl) => {
+    const kernel = createKernel({});
+    const { result } = renderHook(() => useStliteMediaSrc(rawUrl), {
+      wrapper: wrapperFor(kernel),
+    });
+
+    expect(result.current).toBe(rawUrl);
+    expect(kernel.sendHttpRequest).not.toHaveBeenCalled();
+  });
+
+  it("returns the raw URL without a kernel", () => {
+    const { result } = renderHook(() =>
+      useStliteMediaSrc("./app/static/logo.png"),
+    );
+    expect(result.current).toBe("./app/static/logo.png");
+  });
+});
+
 describe("useStliteResolvedFontFaces", () => {
   const fontFaces = [
     { family: "Inter", url: "app/static/Inter.ttf", weightRange: "500" },
@@ -298,6 +372,55 @@ describe("useStliteResolvedFontFaces", () => {
         inputB[1],
       ]);
     });
+    vi.restoreAllMocks();
+  });
+
+  it("keeps each face's fragment for faces sharing a font collection file", async () => {
+    const sendHttpRequest = vi.fn(async () => ({
+      statusCode: 200,
+      headers: new Headers({ "Content-Type": "font/collection" }),
+      body: new Uint8Array([0]),
+    }));
+    const kernel = { sendHttpRequest } as unknown as StliteKernel;
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:collection");
+    const revokeObjectURL = vi
+      .spyOn(URL, "revokeObjectURL")
+      .mockImplementation(() => {});
+
+    const collectionFaces = [
+      { family: "Regular", url: "app/static/collection.ttc#Regular" },
+      { family: "Bold", url: "app/static/collection.ttc#Bold" },
+      { family: "Whole", url: "app/static/collection.ttc" },
+    ];
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <StliteKernelProvider kernel={kernel}>{children}</StliteKernelProvider>
+    );
+    const { result, unmount } = renderHook(
+      () => useStliteResolvedFontFaces(collectionFaces),
+      { wrapper },
+    );
+
+    await waitFor(() => {
+      expect(result.current).toEqual([
+        { family: "Regular", url: "blob:collection#Regular" },
+        { family: "Bold", url: "blob:collection#Bold" },
+        { family: "Whole", url: "blob:collection" },
+      ]);
+    });
+    // The fragment is never sent: the file is fetched once, by its path.
+    expect(sendHttpRequest).toHaveBeenCalledTimes(1);
+    expect(sendHttpRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ path: "/app/static/collection.ttc" }),
+    );
+
+    // The object URL itself, without a fragment, is what gets revoked.
+    unmount();
+    await waitFor(() => {
+      expect(revokeObjectURL).toHaveBeenCalledWith("blob:collection");
+    });
+    expect(revokeObjectURL).not.toHaveBeenCalledWith(
+      expect.stringContaining("#"),
+    );
     vi.restoreAllMocks();
   });
 

@@ -1,5 +1,9 @@
 import { test, expect } from "../test-utils";
 
+// Regression test for the Pyodide build of Polars panicking when converting
+// filtered or sorted DataFrames with string columns.
+// See https://github.com/whitphx/stlite/issues/2101 and
+// https://github.com/xlwings/polars-pyodide/issues/3
 test.describe("Polars DataFrames", () => {
   // Extended timeout for package installation
   test.setTimeout(180_000);

@@ -37,6 +37,8 @@ df = pl.DataFrame(
 
 # Filtering and sorting a DataFrame with string columns is what used to make
 # the Polars build bundled with Pyodide panic during the Arrow conversion.
+# See https://github.com/whitphx/stlite/issues/2101 and
+# https://github.com/xlwings/polars-pyodide/issues/3
 filtered = df.filter(pl.col("population") > 5).sort("city")
 
 st.subheader("st.table")

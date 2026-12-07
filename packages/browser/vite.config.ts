@@ -145,5 +145,20 @@ export default defineConfig(({ mode }) => ({
       fileName: "stlite",
       formats: ["es"],
     },
+    rolldownOptions: {
+      output: {
+        // In library mode with the "es" format, Vite minifies only partially:
+        // it compresses and mangles but keeps whitespace and `/* @__PURE__ */`
+        // annotations so that bundlers consuming the library can still
+        // tree-shake it (https://vite.dev/config/build-options#build-minify).
+        // @stlite/browser is mostly loaded as-is from a CDN rather than
+        // re-bundled, so we prefer the smaller output and minify it fully.
+        // See https://github.com/whitphx/stlite/issues/1685.
+        // Merged over Vite's `{ compress: true, mangle: true, codegen: false }`.
+        minify: { codegen: true },
+        // Merged over Vite's defaults, which already drop the other comments.
+        comments: { annotation: false },
+      },
+    },
   },
 }));

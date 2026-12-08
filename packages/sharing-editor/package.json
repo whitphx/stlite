@@ -1,6 +1,6 @@
 {
   "name": "@stlite/sharing-editor",
-  "version": "0.90.9",
+  "version": "0.90.10",
   "private": true,
   "homepage": "https://edit.share.stlite.net/",
   "scripts": {

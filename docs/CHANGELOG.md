@@ -1,5 +1,14 @@
 # docs
 
+## 0.0.34
+
+### Patch Changes
+
+- Updated dependencies [[`f2ddc85`](https://github.com/whitphx/stlite/commit/f2ddc851677a91fa58aa4f4c494eaef1ada98869), [`f2ddc85`](https://github.com/whitphx/stlite/commit/f2ddc851677a91fa58aa4f4c494eaef1ada98869), [`db0e286`](https://github.com/whitphx/stlite/commit/db0e2869705d8e2975771a1957f1bfb77d972567), [`35c2e6a`](https://github.com/whitphx/stlite/commit/35c2e6a8cf1deb127c77dc04a3bb59e5676b8373), [`6d6a486`](https://github.com/whitphx/stlite/commit/6d6a48668d633512e64332afe16eccc3df625ce5)]:
+  - @stlite/browser@1.14.0
+  - @stlite/desktop@0.107.0
+  - @stlite/cli@0.5.3
+
 ## 0.0.33
 
 ### Patch Changes

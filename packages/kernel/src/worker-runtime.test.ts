@@ -297,6 +297,27 @@ probe(data={"greeting": "hello"}, key="probe")
       ),
     },
   },
+  {
+    // Keyed data editors with num_rows="fixed" take a separate code path that
+    // computes the widget identity from the Arrow schema.
+    // Ref: https://github.com/whitphx/stlite/issues/2131
+    name: "st.data_editor with key and num_rows='fixed'",
+    entrypoint: "app.py",
+    files: {
+      "app.py": {
+        content: `
+import pandas as pd
+import streamlit as st
+
+df = pd.DataFrame({"a": [1, 2, 3], "b": [4.0, 5.0, 6.0]})
+
+st.data_editor(df.copy())
+st.data_editor(df.copy(), key="k1", num_rows="dynamic")
+st.data_editor(df.copy(), key="k2")  # num_rows="fixed" (default)
+`,
+      },
+    },
+  },
 ];
 
 // The Streamlit wheel leaves out streamlit.testing, so mount it from the source tree.

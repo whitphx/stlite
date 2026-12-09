@@ -1,5 +1,11 @@
 # @stlite/sharing-editor
 
+## 0.90.10
+
+### Patch Changes
+
+- [#2191](https://github.com/whitphx/stlite/pull/2191) [`6d6a486`](https://github.com/whitphx/stlite/commit/6d6a48668d633512e64332afe16eccc3df625ce5) Thanks [@whitphx](https://github.com/whitphx)! - Add a "Theming & Static Files" sample that themes the app with `.streamlit/config.toml`: a font file hosted with the app under `[[theme.fontFaces]]`, heading and code fonts from Google Fonts stylesheet URLs, and a primary color. It also shows static file serving, with an image from `static/` loaded via `./app/static/` in Markdown and `/app/static/` in `st.image`.
+
 ## 0.90.9
 
 ### Patch Changes

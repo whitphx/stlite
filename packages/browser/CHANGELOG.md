@@ -1,5 +1,21 @@
 # @stlite/browser
 
+## 1.14.0
+
+### Minor Changes
+
+- [#2191](https://github.com/whitphx/stlite/pull/2191) [`6d6a486`](https://github.com/whitphx/stlite/commit/6d6a48668d633512e64332afe16eccc3df625ce5) Thanks [@whitphx](https://github.com/whitphx)! - Support `theme.fontFaces` and other array/table-valued options in `streamlitConfig`, e.g. `"theme.fontFaces": [{ family: "Inter", url: "app/static/Inter.woff2", weight: 500 }]`, which used to be rejected as an invalid config. Font files referred to as `app/static/...` (with `server.enableStaticServing`) are now loaded from the app's `static` directory as with `streamlit run`.
+
+### Patch Changes
+
+- [#2194](https://github.com/whitphx/stlite/pull/2194) [`f2ddc85`](https://github.com/whitphx/stlite/commit/f2ddc851677a91fa58aa4f4c494eaef1ada98869) Thanks [@whitphx](https://github.com/whitphx)! - Keep the fragment of `theme.fontFaces` URLs served from `app/static/`, so faces in a font collection can be selected, e.g. `url = "app/static/collection.ttc#Bold"`. The fragment was dropped when the font file was loaded from the kernel.
+
+- [#2194](https://github.com/whitphx/stlite/pull/2194) [`f2ddc85`](https://github.com/whitphx/stlite/commit/f2ddc851677a91fa58aa4f4c494eaef1ada98869) Thanks [@whitphx](https://github.com/whitphx)! - Stop Markdown images, videos and audio served from `./app/static/` from first requesting their URL from the hosting web server, which answered 404, before loading from the kernel. They now get no `src` until the kernel has loaded the file.
+
+- [#2195](https://github.com/whitphx/stlite/pull/2195) [`db0e286`](https://github.com/whitphx/stlite/commit/db0e2869705d8e2975771a1957f1bfb77d972567) Thanks [@whitphx](https://github.com/whitphx)! - Fully minify the `@stlite/browser` bundle, removing the whitespace and `/* @__PURE__ */` annotations that Vite's library mode kept. This shrinks the published JavaScript by about 22% (about 8% gzipped).
+
+- [#2193](https://github.com/whitphx/stlite/pull/2193) [`35c2e6a`](https://github.com/whitphx/stlite/commit/35c2e6a8cf1deb127c77dc04a3bb59e5676b8373) Thanks [@whitphx](https://github.com/whitphx)! - Show Polars DataFrames in `st.dataframe`, `st.table`, `st.write`, charts and widgets after they have been filtered or sorted. The Polars build bundled with Pyodide crashed with `PanicException: capacity overflow` when converting such DataFrames with string columns, so Streamlit now falls back to exporting them through the Arrow PyCapsule interface. The fallback also covers lazily loaded `st.dataframe` views and Categorical/Enum columns. Calling `df.to_pandas()` or `df.to_arrow()` in your own code can still hit the crash; use `pyarrow.table(df)` instead. Neither the fallback nor this workaround is available on `@stlite/cloudflare`, whose pyarrow stand-in does not provide `pyarrow.table`.
+
 ## 1.13.0
 
 ### Minor Changes

@@ -17,6 +17,7 @@ export function useKernel(options: StliteKernelOptions): StliteKernel | null {
 
   useEffect(() => {
     const kernel = createKernel(options);
+    // oxlint-disable-next-line react/set-state-in-effect -- the kernel is an external system whose lifetime this effect owns.
     setKernel(kernel);
     return () => {
       kernel.dispose();

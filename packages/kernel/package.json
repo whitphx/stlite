@@ -71,12 +71,12 @@
     "@types/path-browserify": "^1.0.0",
     "@types/react": "^18.2.0",
     "@vitejs/plugin-react": "^5.1.1",
-    "@vitest/web-worker": "^4.1.0",
-    "oxfmt": "^0.70.0",
-    "oxlint": "^1.85.0",
+    "@vitest/web-worker": "^5.1.2",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "pyodide": "314.0.3",
     "typescript": "^6.0.3",
-    "vite": "^8.2.1",
-    "vitest": "^4.1.10"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

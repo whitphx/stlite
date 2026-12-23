@@ -59,6 +59,7 @@
     // Pyodide
     "pyodide",
     "jspi",
+    "luma",
     "micropip",
     "pywrangler",
     "workerd",

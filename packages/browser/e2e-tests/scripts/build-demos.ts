@@ -69,6 +69,12 @@ function main(): void {
   // Copy and process demos
   copyDir(DEMOS_DIR, OUTPUT_DIR);
 
+  // A page that http-server serves at "/app", for base-path.test.ts
+  fs.copyFileSync(
+    path.join(OUTPUT_DIR, "multipage/index.html"),
+    path.join(OUTPUT_DIR, "app.html"),
+  );
+
   console.log("");
   console.log("Done!");
 }

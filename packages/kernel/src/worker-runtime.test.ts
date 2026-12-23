@@ -26,6 +26,7 @@ interface CallStartWorkerEnvOptions {
   entrypoint: string;
   files: WorkerInitialData["files"];
   requirements?: WorkerInitialData["requirements"];
+  env?: WorkerInitialData["env"];
   languageServer?: boolean;
 }
 async function mockStartWorkerEnv() {
@@ -86,6 +87,7 @@ async function mockStartWorkerEnv() {
               wheels: getWheelUrls(),
               archives: [],
               requirements: options.requirements ?? [],
+              env: options.env,
               moduleAutoLoad: false,
               prebuiltPackageNames: [],
               languageServer: options.languageServer ?? false,
@@ -487,6 +489,50 @@ pa.Table.from_pandas(pd.DataFrame({"iv": pd.interval_range(0, 2)}))
       expect(isStub).toBe(false);
       // Arrow IPC streams open with the 0xFFFFFFFF continuation marker.
       expect(isArrowIpcStream).toBe(true);
+    },
+  );
+});
+
+suite("Streamlit config through environment variables", async () => {
+  beforeEach(() => {
+    vitest.resetModules();
+  });
+
+  afterEach(() => {
+    vitest.restoreAllMocks();
+  });
+
+  // Streamlit converts these values with `click`, so the app fails to start
+  // if the Streamlit wheel doesn't bring it in.
+  test(
+    "STREAMLIT_* variables are applied to the config",
+    { timeout: 120 * 1000 },
+    async () => {
+      const { callStartWorkerEnv } = await mockStartWorkerEnv();
+      const pyodide = await callStartWorkerEnv({
+        entrypoint: "app.py",
+        files: {
+          "app.py": { data: "import streamlit as st\nst.write('ok')\n" },
+        },
+        env: {
+          STREAMLIT_THEME_BASE: "dark",
+          STREAMLIT_SERVER_MAX_UPLOAD_SIZE: "12",
+          STREAMLIT_CLIENT_SHOW_SIDEBAR_NAVIGATION: "false",
+        },
+      });
+
+      const result = pyodide.runPython(`
+from streamlit import config
+
+[
+    config.get_option("theme.base"),
+    config.get_option("server.maxUploadSize"),
+    config.get_option("client.showSidebarNavigation"),
+]
+`);
+      const values = result.toJs();
+      result.destroy();
+      expect(values).toEqual(["dark", 12, false]);
     },
   );
 });

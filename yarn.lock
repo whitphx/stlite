@@ -8140,7 +8140,7 @@ __metadata:
     oxfmt: "npm:^0.82.0"
     oxlint: "npm:^1.97.0"
     p-retry: "npm:^8.0.0"
-    pyodide: "npm:314.0.3"
+    pyodide: "npm:314.0.8"
     typescript: "npm:^6.0.3"
   languageName: unknown
   linkType: soft
@@ -8187,7 +8187,7 @@ __metadata:
     fs-extra: "npm:^11.3.4"
     oxfmt: "npm:^0.82.0"
     oxlint: "npm:^1.97.0"
-    pyodide: "npm:314.0.3"
+    pyodide: "npm:314.0.8"
     semver: "npm:^7.8.5"
     typescript: "npm:^6.0.3"
     vitest: "npm:^5.1.2"
@@ -8255,7 +8255,7 @@ __metadata:
     node-html-parser: "npm:^7.1.0"
     oxfmt: "npm:^0.82.0"
     oxlint: "npm:^1.97.0"
-    pyodide: "npm:314.0.3"
+    pyodide: "npm:314.0.8"
     react: "npm:^18.2.0"
     react-dom: "npm:^18.2.0"
     rimraf: "npm:^6.1.2"
@@ -8294,7 +8294,7 @@ __metadata:
     oxfmt: "npm:^0.82.0"
     oxlint: "npm:^1.97.0"
     path-browserify: "npm:^1.0.1"
-    pyodide: "npm:314.0.3"
+    pyodide: "npm:314.0.8"
     react: "npm:^18.2.0"
     typescript: "npm:^6.0.3"
     vite: "npm:^8.4.2"
@@ -22828,13 +22828,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pyodide@npm:314.0.3":
-  version: 314.0.3
-  resolution: "pyodide@npm:314.0.3"
+"pyodide@npm:314.0.8":
+  version: 314.0.8
+  resolution: "pyodide@npm:314.0.8"
   dependencies:
     "@types/emscripten": "npm:^1.41.4"
     ws: "npm:^8.5.0"
-  checksum: 10c0/ba6789749fe03a17487987ac99db3709e16c5d3ddf220f184a10c2942d3686faa3282cd6c65fb95accdffa182c6bb15ad40b674c1b3053a72e732417f55c5fdb
+  checksum: 10c0/17865fe5f82e4e6abafcbd38ae4c85d5b664a929c030a451a4978dd93c594e37f5925016b9ca319660b530583814cc0e3335165a13bc8a9b07ac2f3f3dc026fd
   languageName: node
   linkType: hard
 

@@ -4,10 +4,12 @@ import { test, expect, FIRST_VIEW_TIMEOUT } from "../test-utils";
 async function clickSidebarLink(page: Page, name: string): Promise<void> {
   const link = page.getByTestId("stSidebarNav").getByRole("link", { name });
 
-  // On narrow viewports, the sidebar is collapsed until it is expanded.
+  // On narrow viewports, the sidebar is collapsed until it is expanded. Its
+  // links count as visible even then, because they are only moved off-screen,
+  // so the expand button is what tells whether the sidebar is collapsed.
+  await expect(link).toBeVisible();
   const expandButton = page.getByTestId("stExpandSidebarButton");
-  await expect(link.or(expandButton).first()).toBeVisible();
-  if (!(await link.isVisible())) {
+  if (await expandButton.isVisible()) {
     await expandButton.click();
   }
 

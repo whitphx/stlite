@@ -36,7 +36,7 @@
     "fs-extra": "^11.3.4",
     "glob": "^14.0.0",
     "p-retry": "^8.0.0",
-    "pyodide": "314.0.3"
+    "pyodide": "314.0.8"
   },
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",

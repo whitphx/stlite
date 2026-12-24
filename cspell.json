@@ -75,6 +75,7 @@
     "scriptrunner",
     "stcore",
     "healthz",
+    "apsw",
     "asgi",
     "snowpark",
     "stmol",

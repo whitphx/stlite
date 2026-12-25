@@ -1,5 +1,14 @@
 # docs
 
+## 0.0.36
+
+### Patch Changes
+
+- Updated dependencies [[`3b4637a`](https://github.com/whitphx/stlite/commit/3b4637ad63c0da6978e48b99e741f5e92f3d383b)]:
+  - @stlite/browser@1.16.0
+  - @stlite/desktop@0.109.0
+  - @stlite/cli@0.7.0
+
 ## 0.0.35
 
 ### Patch Changes

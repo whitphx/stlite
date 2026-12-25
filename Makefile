@@ -53,7 +53,7 @@ STREAMLIT_COMPILED_WHEEL_FILE_NAME := $(shell yarn workspace @stlite/tooling get
 # packages/cloudflare/package.json is deliberately NOT in that list — it
 # tracks Cloudflare's Worker Python runtime instead
 # (see packages/cloudflare/src/vendor-prebuilt.ts).
-PYODIDE_VERSION := 314.0.3
+PYODIDE_VERSION := 314.0.8
 
 node_modules := $(BUILD_STATE_DIR)/node_modules/.built
 venv := $(BUILD_STATE_DIR)/venv/.built

@@ -8,7 +8,7 @@
 # "Python Version" in CLAUDE.md).
 #
 # `pyodide-lock.json` records the bundled Python only up to the minor reliably
-# (Pyodide 314.x reports 3.14.0 while shipping 3.14.2), so the patch is
+# (Pyodide 314.0.3 reported 3.14.0 while shipping 3.14.2), so the patch is
 # ignored on that side too.
 #
 # Usage: .github/scripts/check-python-version.sh (from the repository root)

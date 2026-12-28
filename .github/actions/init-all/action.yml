@@ -40,12 +40,12 @@ runs:
     # The interpreter comes from `actions/setup-python`, not from uv, because
     # the uv pinned below predates the latest CPython patch releases that
     # `.python-version` tracks. uv picks this interpreter up from PATH.
-    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version-file: ${{ inputs.python-version-file }}
       if: ${{ inputs.python-version-file }}
     - name: Install uv
-      uses: astral-sh/setup-uv@b75a909f75acd358c2196fb9a5f1299a9a8868a4 # v6.7.0
+      uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
       with:
         # uv 0.12.14 and later refuse to resolve the `streamlit` submodule's dev lock:
         # its `playwright==1.62.0` pin has no wheels for the Python 3.14 + emscripten split,
@@ -86,7 +86,7 @@ runs:
     - name: Enable Corepack
       run: corepack enable
       shell: bash
-    - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
       with:
         node-version-file: ${{ inputs.node-version-file }}
       if: ${{ inputs.node-version-file }}
@@ -108,7 +108,7 @@ runs:
       if: ${{ runner.os == 'Linux' && inputs.node-version-file && inputs.install-node-modules == 'true' }}
     - name: Restore node_modules
       id: node-modules-cache
-      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: |
           .yarn/install-state.gz
@@ -141,7 +141,7 @@ runs:
       if: ${{ inputs.node-version-file && steps.node-modules-cache.outputs.cache-hit != 'true' }}
     - name: Restore Yarn global dependencies
       id: yarn-cache
-      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: ${{ steps.yarn-cache-path.outputs.path }}
         key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
@@ -200,13 +200,13 @@ runs:
       shell: bash
       if: ${{ inputs.node-version-file && inputs.install-node-modules == 'true' }}
     - name: Save Yarn global dependencies
-      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: ${{ steps.yarn-cache-path.outputs.path }}
         key: ${{ steps.yarn-cache.outputs.cache-primary-key }}
       if: ${{ inputs.save-caches == 'true' && steps.yarn-cache.outcome == 'success' && steps.yarn-cache.outputs.cache-hit != 'true' }}
     - name: Save node_modules
-      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: |
           .yarn/install-state.gz

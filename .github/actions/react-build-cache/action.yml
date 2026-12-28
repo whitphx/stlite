@@ -92,7 +92,7 @@ runs:
     - name: Restore the cache
       id: restore
       if: ${{ inputs.step == 'restore' }}
-      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: ${{ env.REACT_BUILD_CACHE_ARCHIVE }}
         key: ${{ env.REACT_BUILD_CACHE_KEY }}
@@ -210,7 +210,7 @@ runs:
 
     - name: Save the cache
       if: ${{ inputs.step == 'save' && steps.archive.outcome == 'success' }}
-      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: ${{ env.REACT_BUILD_CACHE_ARCHIVE }}
         key: ${{ env.REACT_BUILD_CACHE_KEY }}

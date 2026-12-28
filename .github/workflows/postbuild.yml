@@ -146,7 +146,7 @@ jobs:
     steps:
       - name: Download published packages info
         id: download-changesets-published-packages
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: changesets-published-packages
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -245,7 +245,7 @@ jobs:
 
       - name: Download the built sample (untrusted data)
         if: steps.check.outputs.has-sample
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: stlite-cloudflare-sample
           path: ${{ runner.temp }}/sample
@@ -447,7 +447,7 @@ jobs:
 
       - name: Download visualizer-browser artifact
         if: steps.check-artifacts.outputs.has-reports
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: visualizer-browser
           path: ${{ runner.temp }}/visualizer-reports/browser
@@ -457,7 +457,7 @@ jobs:
 
       - name: Download visualizer-sharing artifact
         if: steps.check-artifacts.outputs.has-reports
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: visualizer-sharing
           path: ${{ runner.temp }}/visualizer-reports/sharing
@@ -467,7 +467,7 @@ jobs:
 
       - name: Download visualizer-sharing-editor artifact
         if: steps.check-artifacts.outputs.has-reports
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: visualizer-sharing-editor
           path: ${{ runner.temp }}/visualizer-reports/sharing-editor
@@ -477,7 +477,7 @@ jobs:
 
       - name: Download visualizer-desktop artifact
         if: steps.check-artifacts.outputs.has-reports
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: visualizer-desktop
           path: ${{ runner.temp }}/visualizer-reports/desktop
@@ -593,7 +593,7 @@ jobs:
 
       - name: Deploy to Cloudflare Pages
         if: steps.check-artifacts.outputs.has-reports
-        uses: cloudflare/wrangler-action@ebbaa1584979971c8614a24965b4405ff95890e0 # v4.0.0
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         id: deploy
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -684,13 +684,13 @@ jobs:
 
     steps:
       - name: "BrowserStack Env Setup"
-        uses: browserstack/github-actions/setup-env@93aebce225b754566349151c0676b26b005e591b # v1.0.4
+        uses: browserstack/github-actions/setup-env@e1ceb209003b8bf050dac07c9038347259fed39c # v1.1.0
         with:
           username: ${{ secrets.BROWSERSTACK_USERNAME }}
           access-key: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
 
       - name: "BrowserStack Local Tunnel Setup"
-        uses: browserstack/github-actions/setup-local@93aebce225b754566349151c0676b26b005e591b # v1.0.4
+        uses: browserstack/github-actions/setup-local@e1ceb209003b8bf050dac07c9038347259fed39c # v1.1.0
         with:
           local-testing: start
           local-identifier: random
@@ -701,7 +701,7 @@ jobs:
 
       - name: Enable Corepack
         run: corepack enable
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ${{ env.node-version-file }}
 
@@ -718,7 +718,7 @@ jobs:
         env:
           NODE_OPTIONS: "--max-old-space-size=6144"
 
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: stlite-browser
           path: ${{ runner.temp }}/artifacts/browser
@@ -735,7 +735,7 @@ jobs:
           BUILD_DIR: ${{ runner.temp }}/artifacts/browser/package/build
 
       - name: "BrowserStackLocal Stop"
-        uses: browserstack/github-actions/setup-local@93aebce225b754566349151c0676b26b005e591b # v1.0.4
+        uses: browserstack/github-actions/setup-local@e1ceb209003b8bf050dac07c9038347259fed39c # v1.1.0
         with:
           local-testing: stop
 
@@ -775,7 +775,7 @@ jobs:
           sparse-checkout: .github
           sparse-checkout-cone-mode: false
 
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: stlite-browser
           path: ${{ runner.temp }}/artifacts/browser
@@ -805,7 +805,7 @@ jobs:
           directory: ${{ runner.temp }}/artifacts/browser/package/build
 
       - name: Deploy
-        uses: cloudflare/wrangler-action@ebbaa1584979971c8614a24965b4405ff95890e0 # v4.0.0
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         id: deploy
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -918,7 +918,7 @@ jobs:
           sparse-checkout: .github
           sparse-checkout-cone-mode: false
 
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: stlite-react
           path: ${{ runner.temp }}/artifacts/react
@@ -948,7 +948,7 @@ jobs:
           directory: ${{ runner.temp }}/artifacts/react/package/build
 
       - name: Deploy
-        uses: cloudflare/wrangler-action@ebbaa1584979971c8614a24965b4405ff95890e0 # v4.0.0
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         id: deploy
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -1029,7 +1029,7 @@ jobs:
           sparse-checkout: .github
           sparse-checkout-cone-mode: false
 
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: stlite-docs
           path: ${{ runner.temp }}/artifacts/docs
@@ -1050,7 +1050,7 @@ jobs:
           directory: ${{ runner.temp }}/artifacts/docs
 
       - name: Deploy
-        uses: cloudflare/wrangler-action@ebbaa1584979971c8614a24965b4405ff95890e0 # v4.0.0
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         id: deploy
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -1124,7 +1124,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Download artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: stlite-sharing
           path: ${{ runner.temp }}/artifacts/sharing
@@ -1137,7 +1137,7 @@ jobs:
           directory: ${{ runner.temp }}/artifacts/sharing
 
       - name: Deploy
-        uses: cloudflare/wrangler-action@ebbaa1584979971c8614a24965b4405ff95890e0 # v4.0.0
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         id: deploy
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -1165,7 +1165,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Download artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: stlite-sharing-editor
           path: ${{ runner.temp }}/artifacts/sharing-editor
@@ -1182,7 +1182,7 @@ jobs:
           directory: ${{ runner.temp }}/artifacts/sharing-editor
 
       - name: Deploy
-        uses: cloudflare/wrangler-action@ebbaa1584979971c8614a24965b4405ff95890e0 # v4.0.0
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         id: deploy
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

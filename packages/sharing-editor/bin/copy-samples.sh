@@ -30,6 +30,7 @@ patch $SAMPLES_DIR/011_component_gallery/pages/widget.download_button.py $DIFF_D
 patch $SAMPLES_DIR/011_component_gallery/pages/widget.download_button_file.py $DIFF_DIR/011_component_gallery/pages/widget.download_button_file.py
 patch $SAMPLES_DIR/011_component_gallery/pages/charts.pydeck_event_state_selections.py $DIFF_DIR/011_component_gallery/pages/charts.pydeck_event_state_selections.py
 patch $SAMPLES_DIR/011_component_gallery/pages/data.audio_column.py $DIFF_DIR/011_component_gallery/pages/data.audio_column.py
+patch $SAMPLES_DIR/011_component_gallery/pages/data.column_config.py $DIFF_DIR/011_component_gallery/pages/data.column_config.py
 cp $SOURCE_REPO_DIR/python/api-examples-source/tailwind_example.js $SAMPLES_DIR/011_component_gallery/pages/.
 patch $SAMPLES_DIR/011_component_gallery/pages/components.tailwind.py $DIFF_DIR/011_component_gallery/pages/components.tailwind.py
 

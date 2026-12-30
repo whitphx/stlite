@@ -60,6 +60,7 @@
     "@stlite/common": "workspace:^",
     "@streamlit/connection": "workspace:^",
     "@tinyhttp/content-disposition": "^2.2.2",
+    "form-data-encoder": "^4.0.2",
     "path-browserify": "^1.0.1",
     "react": "^18.2.0"
   },
@@ -72,11 +73,11 @@
     "@types/react": "^18.2.0",
     "@vitejs/plugin-react": "^5.1.1",
     "@vitest/web-worker": "^5.1.2",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "pyodide": "314.0.8",
     "typescript": "^6.0.3",
-    "vite": "^8.4.2",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }
 }

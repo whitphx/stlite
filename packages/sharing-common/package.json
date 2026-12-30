@@ -35,8 +35,8 @@
     "chokidar-cli": "^3.0.0",
     "jsdom": "^25.0.1",
     "npm-run-all2": "^8.0.4",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "ts-proto": "^2.11.6",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"

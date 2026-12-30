@@ -29,17 +29,15 @@ import { getLogger } from "loglevel";
 import { BackMsg, ForwardMsg } from "@streamlit/protobuf";
 
 import { ConnectionState } from "@streamlit/connection";
-import type { ConnectionManager as OriginalConnectionManager } from "@streamlit/connection";
+import type {
+  AppConnectionManager,
+  ConnectionManagerProps,
+} from "@streamlit/connection";
 import type { StliteKernel } from "../kernel";
 
 const LOG = getLogger("ConnectionManager");
 
-type OriginalProps = ConstructorParameters<typeof OriginalConnectionManager>[0];
-type OriginalConnectionManagerPublicInterface = {
-  [K in keyof OriginalConnectionManager]: OriginalConnectionManager[K];
-};
-
-interface Props extends OriginalProps {
+interface Props extends ConnectionManagerProps {
   /**
    * Stlite: a stlite kernel object to connect to.
    */
@@ -53,8 +51,9 @@ interface MessageQueue {
 
 /**
  * Manages our connection to the Server.
+ * Streamlit's `App` creates it through the `createConnectionManager` override.
  */
-export class ConnectionManager implements OriginalConnectionManagerPublicInterface {
+export class ConnectionManager implements AppConnectionManager {
   private readonly props: Props;
 
   private connectionState: ConnectionState = ConnectionState.INITIAL;
@@ -110,19 +109,16 @@ export class ConnectionManager implements OriginalConnectionManagerPublicInterfa
     }
   }
 
-  /**
-   * Increment the runCount on our message cache, and clear entries
-   * whose age is greater than the max.
-   */
   public incrementMessageCacheRunCount(
     _maxMessageAge: number,
     _fragmentIdsThisRun: string[],
+    _finishedRequestId: number,
   ): void {
     // Stlite: no-op.
     // Caching is disabled in stlite. See https://github.com/whitphx/stlite/issues/495
   }
 
-  public getCachedMessageHashes(): string[] {
+  public advertiseMessageHashes(_rerunRequestId: number): string[] {
     // Stlite: Doesn't handle caches.
     return [];
   }

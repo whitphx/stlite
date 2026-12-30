@@ -24,11 +24,11 @@
     "@stlite/tooling": "workspace:^",
     "@vitejs/plugin-react": "^5.1.1",
     "cross-env": "^10.1.0",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "rollup-plugin-visualizer": "^5.12.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.2"
+    "vite": "^8.4.5"
   },
   "browserslist": [
     ">0.2%",

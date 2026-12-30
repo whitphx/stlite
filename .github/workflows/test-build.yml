@@ -223,8 +223,8 @@ jobs:
           yarn check:format
 
       # What `make kernel-test` runs, with the matrix's share of the files.
-      - name: Build the wheels and @stlite/common the tests load
-        run: make common stlite-lib-wheel streamlit-wheel
+      - name: Build the wheels and the JS packages the tests load
+        run: make common stlite-lib-wheel streamlit-wheel streamlit-frontend-lib
         working-directory: .
       - name: Test
         run: yarn test ${{ matrix.vitest-args }}
